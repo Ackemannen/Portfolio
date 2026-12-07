@@ -1,184 +1,144 @@
 import { useState } from "react";
-import { Github, ArrowUp } from "lucide-react";
+import { ArrowUpRight, Github } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { projects } from "../projects";
 
-const Projects = () => {
-  const [filter, setFilter] = useState("all");
+const categories = ["All", ...new Set(projects.map((p) => p.category))];
 
-  const categories = ["all", "Web Dev", "Mobile"];
-  const filteredProjects =
-    filter === "all" ? projects : projects.filter((p) => p.category === filter);
-  const featuredProject = projects.find((p) => p.featured);
+const Projects = () => {
+  const [filter, setFilter] = useState("All");
+  const featured = projects.find((p) => p.featured);
+  const board = projects.filter(
+    (p) => !p.featured && (filter === "All" || p.category === filter)
+  );
 
   return (
-    <section id="projects" className="section-padding">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            Featured <span className="gradient-text">Projects</span>
-          </h2>
-          <p className="text-xl text-foreground/80 max-w-2xl mx-auto">
-            A showcase of my recent work and projects
-          </p>
-        </div>
+    <section id="projects" className="section">
+      <div className="page">
+        <h2 className="h2 reveal">Things I've built</h2>
 
-        {/* Featured Project */}
-        {featuredProject && (
-          <div className="mb-20 glass-card p-8 animate-fade-in">
-            <div className="grid lg:grid-cols-2 gap-8 items-center">
-              <div>
-                <div className="inline-block px-3 py-1 bg-primary/20 text-primary rounded-full text-sm font-medium mb-4">
-                  Featured Project
-                </div>
-                <h3 className="text-3xl font-bold mb-4 gradient-text">
-                  {featuredProject.title}
-                </h3>
-                <p className="text-foreground/80 text-lg mb-6 leading-relaxed">
-                  {featuredProject.description}
-                </p>
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {featuredProject.tech.map((tech) => (
-                    <span
-                      key={tech}
-                      className="px-3 py-1 bg-secondary text-foreground rounded-full text-sm font-medium"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex gap-4">
-                  <a
-                    href={featuredProject.code}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Button className="bg-primary hover:bg-primary/90 cursor-pointer">
-                      <Github className="w-4 h-4 mr-2" />
-                      View Code
-                    </Button>
+        {featured && (
+          <article className="mt-16 grid items-end lg:grid-cols-12">
+            <a
+              href={featured.live}
+              target="_blank"
+              rel="noreferrer"
+              tabIndex={-1}
+              aria-hidden="true"
+              className="print lift tape block [--tilt:-1.5deg] lg:col-[1/10] lg:row-start-1"
+            >
+              <img
+                src={featured.image}
+                alt=""
+                width={1600}
+                height={1000}
+                className="aspect-[16/10] w-full rounded-[3px] object-cover"
+              />
+            </a>
+            <div className="print lift mx-3 -mt-10 p-6 [--tilt:1deg] sm:mx-8 sm:p-8 lg:col-[8/13] lg:row-start-1 lg:mx-0 lg:-mb-14 lg:mt-0">
+              <h3 className="text-3xl font-bold tracking-[-0.03em] md:text-4xl">
+                {featured.title}
+              </h3>
+              <p className="mt-4 leading-relaxed text-muted-foreground">
+                {featured.description}
+              </p>
+              <p className="mt-5 font-mono text-[13px] text-muted-foreground">
+                {featured.tech.join(" / ")}
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Button
+                  asChild
+                  className="h-11 px-5 font-semibold transition-[translate,background-color] hover:-translate-y-0.5 active:translate-y-px"
+                >
+                  <a href={featured.live} target="_blank" rel="noreferrer">
+                    Open live site <ArrowUpRight />
                   </a>
-                  <a
-                    href={featuredProject.live}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Button
-                      variant="outline"
-                      className="border-primary/50 text-primary hover:bg-primary/10 cursor-pointer"
-                    >
-                      <ArrowUp className="w-4 h-4 mr-2 rotate-45" />
-                      Live Demo
-                    </Button>
-                  </a>
-                </div>
-              </div>
-              <div className="lg:order-first">
-                <img
-                  src={featuredProject.image}
-                  alt={featuredProject.title}
-                  className="w-full h-80 object-cover rounded-lg shadow-2xl hover:scale-105 transition-transform duration-300"
-                />
+                </Button>
+                <a
+                  href={featured.code}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="link inline-flex items-center gap-1.5 font-medium"
+                >
+                  <Github className="size-4" /> Source code
+                </a>
               </div>
             </div>
-          </div>
+          </article>
         )}
 
-        {/* Filter Buttons */}
-        <div className="flex flex-wrap justify-center gap-4 mb-12">
-          {categories.map((category) => (
-            <button
-              key={category}
-              onClick={() => setFilter(category)}
-              className={`px-6 py-2 rounded-full font-medium transition-all duration-200 cursor-pointer ${
-                filter === category
-                  ? "bg-primary text-primary-foreground shadow-lg"
-                  : "bg-secondary/50 text-foreground/80 hover:bg-secondary"
-              }`}
-            >
-              {category.charAt(0).toUpperCase() + category.slice(1)}
-            </button>
-          ))}
+        <div className="mt-28 flex flex-wrap items-center justify-between gap-4 border-t pt-8">
+          <h3 className="text-xl font-semibold tracking-tight">More projects</h3>
+          <div role="group" aria-label="Filter projects" className="flex gap-1.5">
+            {categories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={filter === category}
+                onClick={() => setFilter(category)}
+                className="cursor-pointer rounded-md px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+              >
+                {category}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Projects Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredProjects
-            .filter((p) => !p.featured)
-            .map((project, index) => (
-              <div
-                key={project.id}
-                className="glass-card group hover:scale-105 transition-all duration-300 animate-fade-in"
-                style={{ animationDelay: `${index * 0.1}s` }}
-              >
-                <div className="relative overflow-hidden rounded-t-xl">
+        <ul className="board mt-14">
+          {board.map((project) => (
+            <li key={project.id} className="reveal">
+              <article className="print lift group">
+                <div className="overflow-hidden rounded-[3px]">
                   <img
                     src={project.image}
-                    alt={project.title}
-                    className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300"
+                    alt={`Screenshot of ${project.title}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[4/3] w-full object-cover transition-[scale] duration-700 ease-out group-hover:scale-[1.03]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </div>
-
-                <div className="p-6">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="px-2 py-1 bg-primary/20 text-primary rounded text-xs font-medium">
+                <div className="px-2 pt-5 pb-2">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h3 className="text-xl font-semibold tracking-tight">
+                      <a
+                        href={project.live}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="after:absolute after:inset-0"
+                      >
+                        {project.title}
+                      </a>
+                    </h3>
+                    <span className="shrink-0 font-mono text-xs text-muted-foreground">
                       {project.category}
                     </span>
                   </div>
-
-                  <h3 className="text-xl font-semibold mb-3 text-foreground group-hover:text-primary transition-colors">
-                    {project.title}
-                  </h3>
-
-                  <p className="text-foreground/70 text-sm mb-4 leading-relaxed">
+                  <p className="mt-2 leading-relaxed text-muted-foreground">
                     {project.description}
                   </p>
-
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {project.tech.slice(0, 3).map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-2 py-1 bg-secondary/50 text-foreground/80 rounded text-xs"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="flex gap-3">
+                  {project.demo && (
+                    <p className="relative mt-3 w-fit font-mono text-xs">
+                      Demo login: {project.demo}
+                    </p>
+                  )}
+                  <div className="mt-5 flex items-end justify-between gap-4">
+                    <p className="font-mono text-xs text-muted-foreground">
+                      {project.tech.join(" / ")}
+                    </p>
                     <a
                       href={project.code}
                       target="_blank"
-                      rel="noopener noreferrer"
+                      rel="noreferrer"
+                      className="link relative inline-flex shrink-0 items-center gap-1 text-sm font-medium"
                     >
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="flex-1 text-xs cursor-pointer"
-                      >
-                        <Github className="w-3 h-3 mr-1" />
-                        Code
-                      </Button>
-                    </a>
-                    <a
-                      href={project.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Button
-                        size="sm"
-                        className="flex-1 text-xs cursor-pointer"
-                      >
-                        <ArrowUp className="w-3 h-3 mr-1 rotate-45" />
-                        Demo
-                      </Button>
+                      <Github className="size-4" /> Code
                     </a>
                   </div>
                 </div>
-              </div>
-            ))}
-        </div>
+              </article>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

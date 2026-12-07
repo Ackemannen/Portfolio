@@ -1,91 +1,53 @@
-import profilePic from "../assets/me/profilePic.jpg";
+const toolkit = [
+  {
+    title: "Front end",
+    items: ["React", "TypeScript", "JavaScript", "Next.js", "Tailwind CSS", "HTML and CSS"],
+  },
+  {
+    title: "Back end",
+    items: ["Node.js", "Express", "Supabase", "PostgreSQL", "MongoDB", "Firebase"],
+  },
+  { title: "Also", items: ["Python", "Java", "Git and GitHub"] },
+];
 
-const About = () => {
-  const skills = [
-    { name: "JavaScript", level: 95 },
-    { name: "React", level: 90 },
-    { name: "CSS", level: 90 },
-    { name: "Node.js", level: 80 },
-    { name: "Python", level: 80 },
-    { name: "Java", level: 50 },
-  ];
+const values = [
+  "Clean code that's easy to maintain",
+  "Design that starts with the user",
+  "Always learning something new",
+  "Working closely with my team",
+];
 
-  return (
-    <section id="about" className="section-padding bg-secondary/20">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            About <span className="gradient-text">Me</span>
-          </h2>
-          <p className="text-xl text-foreground/80 max-w-2xl mx-auto">
-            Passionate about creating digital solutions that make a difference
-          </p>
-        </div>
+const About = () => (
+  <section id="about" className="section">
+    <div className="page">
+      <h2 className="h2 reveal">About me</h2>
+      <p className="reveal mt-8 max-w-[30ch] text-[clamp(1.5rem,1.1rem+1.6vw,2.25rem)] leading-[1.25] font-medium tracking-[-0.02em]">
+        I like building apps that are easy to use, and solving the tricky
+        problems behind them, like realtime sync in Collaboard.
+      </p>
 
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <div className="animate-slide-in-left">
-            <div className="glass-card p-8">
-              <img
-                src={profilePic}
-                alt="Professional workspace"
-                className="w-full h-64 object-cover rounded-lg mb-6"
-              />
-              <h3 className="text-2xl font-semibold mb-4 gradient-text">
-                Axel Jansson Åhlén
-              </h3>
-              <p className="text-foreground/80 leading-relaxed">
-                I am a passionate software developer with a strong focus on
-                creating innovative and user-friendly applications. I love
-                problem-solving and constantly strive to improve my skills and
-                learn new tech stacks.
-              </p>
-            </div>
-          </div>
-
-          <div className="animate-fade-in">
-            <h3 className="text-2xl font-semibold mb-8 gradient-text">
-              Technical Skills
-            </h3>
-            <div className="space-y-6">
-              {skills.map((skill, index) => (
-                <div key={skill.name} className="group">
-                  <div className="flex justify-between mb-2">
-                    <span className="font-medium text-foreground">
-                      {skill.name}
-                    </span>
-                    <span className="text-primary font-medium">
-                      {skill.level}%
-                    </span>
-                  </div>
-                  <div className="w-full bg-secondary rounded-full h-2">
-                    <div
-                      className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-1000 group-hover:scale-105"
-                      style={{
-                        width: `${skill.level}%`,
-                        animationDelay: `${index * 0.1}s`,
-                      }}
-                    ></div>
-                  </div>
-                </div>
+      <div className="mt-16 grid gap-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+        {toolkit.map((group) => (
+          <div key={group.title} className="lg:col-span-3">
+            <h3 className="text-sm font-medium text-muted-foreground">{group.title}</h3>
+            <ul className="mt-4 space-y-1.5 text-lg">
+              {group.items.map((item) => (
+                <li key={item}>{item}</li>
               ))}
-            </div>
-
-            <div className="mt-8 p-6 glass-card">
-              <h4 className="text-lg font-semibold mb-3 text-primary">
-                Core Values
-              </h4>
-              <ul className="space-y-2 text-foreground/80">
-                <li>• Clean, maintainable code</li>
-                <li>• User-centered design approach</li>
-                <li>• Continuous learning and innovation</li>
-                <li>• Collaborative team spirit</li>
-              </ul>
-            </div>
+            </ul>
           </div>
-        </div>
+        ))}
+        <aside className="note self-start p-6 [--tilt:2.5deg] sm:max-w-sm lg:col-span-3 lg:max-w-none">
+          <h3 className="font-semibold">How I work</h3>
+          <ul className="mt-3 space-y-2 text-[15px] leading-snug">
+            {values.map((value) => (
+              <li key={value}>{value}</li>
+            ))}
+          </ul>
+        </aside>
       </div>
-    </section>
-  );
-};
+    </div>
+  </section>
+);
 
 export default About;

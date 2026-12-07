@@ -1,124 +1,111 @@
-import { ArrowDown } from "lucide-react";
+import { useRef } from "react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState, useEffect } from "react";
+import profilePic from "../assets/me/profilePic.jpg";
+import { projects } from "../projects";
+
+const collaboard = projects.find((p) => p.title === "Collaboard");
 
 const Hero = () => {
-  const [displayedCode, setDisplayedCode] = useState("");
-  const [currentLine, setCurrentLine] = useState(0);
+  const note = useRef<HTMLDivElement>(null);
 
-  const codeLines = [
-    "const developer = {",
-    '  name: "Axel Jansson Åhlén",',
-    "  skills: [",
-    '    "React", "TypeScript",',
-    '    "Node.js", "PostgreSQL",',
-    '    "CSS", "Python",',
-    "  ],",
-    '  passion: "Building fun apps and websites",',
-    '  status: "Available for hire"',
-    "};",
-  ];
+  // Drag the sticky note anywhere inside the hero. The position lives on the element, so no re-renders.
+  const drag = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = note.current;
+    if (!el || e.button !== 0 || (e.target as Element).closest("a")) return;
 
-  useEffect(() => {
-    if (currentLine < codeLines.length) {
-      const timer = setTimeout(() => {
-        setDisplayedCode(
-          (prev) => prev + (prev ? "\n" : "") + codeLines[currentLine]
-        );
-        setCurrentLine((prev) => prev + 1);
-      }, 800);
-      return () => clearTimeout(timer);
-    }
-  }, [currentLine, codeLines]);
+    const area = el.closest("section")!.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    const x = Number(el.dataset.x ?? 0);
+    const y = Number(el.dataset.y ?? 0);
+    const { clientX: startX, clientY: startY } = e;
+    const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
+    const listeners = new AbortController();
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
+    el.setPointerCapture(e.pointerId);
+    el.dataset.dragging = "";
+    el.addEventListener(
+      "pointermove",
+      (ev) => {
+        const nx = x + clamp(ev.clientX - startX, area.left - box.left, area.right - box.right);
+        const ny = y + clamp(ev.clientY - startY, area.top - box.top, area.bottom - box.bottom);
+        el.style.translate = `${nx}px ${ny}px`;
+        el.dataset.x = String(nx);
+        el.dataset.y = String(ny);
+      },
+      { signal: listeners.signal }
+    );
+    const stop = () => {
+      listeners.abort();
+      delete el.dataset.dragging;
+    };
+    el.addEventListener("pointerup", stop, { signal: listeners.signal });
+    el.addEventListener("pointercancel", stop, { signal: listeners.signal });
   };
 
   return (
-    <section
-      id="hero"
-      className="min-h-screen flex items-center justify-center relative overflow-hidden"
-    >
-      {/* Animated background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-purple-900/20 to-pink-900/20 animate-gradient-shift"></div>
-
-      {/* Floating elements */}
-      <div className="absolute top-20 left-10 w-20 h-20 bg-blue-500/10 rounded-full blur-xl animate-pulse"></div>
-      <div
-        className="absolute bottom-20 right-10 w-32 h-32 bg-purple-500/10 rounded-full blur-xl animate-pulse"
-        style={{ animationDelay: "2s" }}
-      ></div>
-
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center px-4 relative z-10">
-        {/* Left side - Text content */}
-        <div className="text-center lg:text-left animate-fade-in">
-          <h1 className="font-bold mb-6">
-            <span className="gradient-text !text-5xl md:!text-6xl">
-              Axel Jansson Åhlén
-            </span>
-            <br />
-            <span className="text-foreground text-4xl md:!text-5xl">
-              Web Developer
+    <section id="hero">
+      <div className="page grid min-h-[calc(100dvh-4rem)] items-center gap-x-8 gap-y-16 pt-10 pb-24 md:pt-16 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <h1 className="text-[clamp(2.75rem,1.5rem+4.4vw,4.75rem)] leading-[0.98] font-bold tracking-[-0.04em]">
+            <span className="rise block">I build web apps</span>{" "}
+            <span className="rise block [--i:1]">
+              people use <span className="mark">together</span>.
             </span>
           </h1>
-
-          <p className="text-xl md:text-2xl text-foreground/80 mb-8 leading-relaxed">
-            I'm a web developer with a passion for creating beautiful and
-            functional websites.
+          <p className="rise mt-7 max-w-[40ch] text-lg leading-relaxed text-muted-foreground [--i:2] md:text-xl">
+            I'm Axel Jansson Åhlén, a web developer focused on React and realtime
+            features. Open to new roles.
           </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start items-center mb-8">
+          <div className="rise mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 [--i:3]">
             <Button
-              onClick={() => scrollToSection("projects")}
+              asChild
               size="lg"
-              className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-3 text-lg font-semibold rounded-full transition-all duration-300 hover:scale-105 cursor-pointer"
+              className="h-12 px-6 text-base font-semibold transition-[translate,background-color] hover:-translate-y-0.5 active:translate-y-px"
             >
-              View My Work
+              <a href="#projects">
+                View projects <ArrowRight />
+              </a>
             </Button>
-
-            <Button
-              onClick={() => scrollToSection("contact")}
-              variant="outline"
-              size="lg"
-              className="border-primary/50 text-primary hover:bg-primary/10 px-8 py-3 text-lg font-semibold rounded-full transition-all duration-300 hover:scale-105 cursor-pointer"
-            >
-              Let's Connect
-            </Button>
+            <a href="#contact" className="link text-[17px] font-medium">
+              Contact me
+            </a>
           </div>
         </div>
 
-        {/* Right side - Animated code snippet */}
-        <div
-          className="animate-slide-in-left"
-          style={{ animationDelay: "0.3s" }}
-        >
-          <div className="glass-card p-6 max-w-md mx-auto lg:mx-0">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-              <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
-              <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-              <span className="text-sm text-foreground/60 ml-2">
-                developer.js
-              </span>
+        <div className="relative mx-auto w-full max-w-[26rem] pb-16 lg:col-span-5 lg:mr-0">
+          <figure className="print tape drop ml-auto w-[82%] [--tilt:-3deg]">
+            <img
+              src={profilePic}
+              alt="Axel Jansson Åhlén smiling in front of pink blossoms"
+              width={1016}
+              height={726}
+              fetchPriority="high"
+              className="aspect-[4/5] w-full rounded-[3px] object-cover object-[47%_30%]"
+            />
+          </figure>
+          {collaboard && (
+            <div
+              ref={note}
+              onPointerDown={drag}
+              className="note drop absolute bottom-0 left-0 w-[15rem] cursor-grab touch-none p-5 select-none [--i:2] [--tilt:3deg]"
+            >
+              <p className="text-[15px] leading-snug">
+                Drag this note around. In Collaboard a whole team can do that
+                together, live.
+              </p>
+              <a
+                href={collaboard.live}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4"
+              >
+                Try Collaboard <ArrowUpRight className="size-4" />
+              </a>
             </div>
-            <pre className="text-sm text-foreground/90 font-mono leading-relaxed">
-              <code>{displayedCode}</code>
-              <span className="animate-pulse text-primary">|</span>
-            </pre>
-          </div>
+          )}
         </div>
       </div>
-
-      <button
-        onClick={() => scrollToSection("about")}
-        className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce"
-      >
-        <ArrowDown className="w-6 h-6 text-primary cursor-pointer" />
-      </button>
     </section>
   );
 };
